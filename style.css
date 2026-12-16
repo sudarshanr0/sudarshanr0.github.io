@@ -1425,6 +1425,9 @@ body.light-mode .book-card__preview h4 {
 
 .book-card__actions {
     margin-top: auto;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
 }
 
 .books-extras__card {
