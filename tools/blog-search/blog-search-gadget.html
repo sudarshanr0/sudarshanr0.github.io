@@ -1,0 +1,104 @@
+<!--
+  Spelling-tolerant search for mentalmusings6.blogspot.com (Blogger "HTML/JavaScript" gadget).
+  Why: Blogger's own search matches letters exactly, so "kamakshi" or "kaamaakshi" never find "Kāmākshī".
+  What it does: when someone searches (the blog's search box, or any /search?q=... page), it also
+  searches every post itself with IAST diacritics and common spellings folded together
+  (ā/aa → a, ī/ee/ii → i, ś/ṣ/sh → s, ṛ/ri → r, ṃ/ṅ/ñ → n, w → v ...), and shows the matches at the
+  top of the posts. Devanagari queries are matched as typed.
+  Install: Blogger → Layout → Add a Gadget → HTML/JavaScript → paste everything below. No title needed.
+  Written 2026-12-20 (Claude, Nava Vaibhavam session). Source kept in sudarshanr0.github.io/tools/blog-search/.
+-->
+<div id="nv-blogsearch" style="display:none"></div>
+<script>
+(function () {
+  // ASCII only: Blogger rewrites non-ASCII characters inside gadget scripts as HTML entities
+  var MARKS = new RegExp('[' + String.fromCharCode(0x300) + '-' + String.fromCharCode(0x36f) + ']', 'g');
+  var DEVA = new RegExp('[' + String.fromCharCode(0x900) + '-' + String.fromCharCode(0x97f) + ']');
+  function fold(s) {
+    s = String(s || '').toLowerCase().normalize('NFD').replace(MARKS, '');
+    return s
+      .replace(/ph/g, 'f').replace(/w/g, 'v')
+      .replace(/sh/g, 's').replace(/ch/g, 'c').replace(/ri(?![aeiou])/g, 'r')
+      .replace(/aa/g, 'a').replace(/ii|ee/g, 'i').replace(/uu|oo/g, 'u')
+      .replace(/m(?=[bcdfgjklnpqrstvxyz])/g, 'n')
+      .replace(/([a-z])\1+/g, '$1');
+  }
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+  function text(html) { var d = document.createElement('div'); d.innerHTML = html || ''; return (d.textContent || '').replace(/\s+/g, ' '); }
+
+  var posts = null;
+  function load() {
+    if (posts) return Promise.resolve(posts);
+    var all = [];
+    function page(start) {            // Blogger returns posts in pages: keep asking until a page is short
+      return fetch('/feeds/posts/default?alt=json&max-results=150&start-index=' + start).then(function (r) { return r.json(); }).then(function (d) {
+        var es = d.feed.entry || [];
+        all = all.concat(es);
+        var total = +((d.feed['openSearch$totalResults'] || {}).$t || 0);
+        return es.length && all.length < total ? page(start + es.length) : all;
+      });
+    }
+    return page(1).then(function (entries) {
+      posts = entries.map(function (e) {
+        var link = (e.link || []).filter(function (l) { return l.rel === 'alternate'; })[0];
+        var body = text(e.content ? e.content.$t : (e.summary ? e.summary.$t : ''));
+        var title = e.title.$t;
+        return { title: title, url: link ? link.href : '#', date: (e.published.$t || '').slice(0, 10),
+                 body: body, ft: fold(title), fb: fold(body), labels: (e.category || []).map(function (c) { return c.term; }).join(' ') };
+      });
+      return posts;
+    });
+  }
+
+  function search(q) {
+    q = (q || '').trim();
+    if (!q) return;
+    var box = document.getElementById('nv-blogsearch');
+    var main = document.querySelector('.main-inner .column-center-inner, #main, .main') || document.body;
+    if (box.parentNode !== main) main.insertBefore(box, main.firstChild);
+    box.style.cssText = 'display:block;margin:0 0 24px;padding:14px 16px;border:1px solid #ddd;border-radius:8px;background:#fff8ee;color:#222';
+    box.innerHTML = 'Searching all posts...';
+    load().then(function (ps) {
+      var deva = DEVA.test(q);
+      var words = deva ? q.split(/\s+/) : fold(q).split(/[^a-z0-9]+/).filter(Boolean);
+      var hits = ps.map(function (p) {
+        var lab = fold(p.labels);
+        var score = 0;
+        for (var i = 0; i < words.length; i++) {
+          var w = words[i];
+          var inT = deva ? p.title.indexOf(w) >= 0 : p.ft.indexOf(w) >= 0 || lab.indexOf(w) >= 0;
+          var inB = deva ? p.body.indexOf(w) >= 0 : p.fb.indexOf(w) >= 0;
+          if (!inT && !inB) return null;
+          score += inT ? 10 : 1;
+        }
+        return { p: p, score: score };
+      }).filter(Boolean).sort(function (a, b) { return b.score - a.score || (a.p.date < b.p.date ? 1 : -1); });
+      if (!hits.length) { box.innerHTML = 'No posts found for "' + esc(q) + '".'; return; }
+      box.innerHTML = '<strong>' + hits.length + ' post' + (hits.length > 1 ? 's' : '') + ' for "' + esc(q) + '"</strong>' +
+        ' <span style="color:#777;font-size:90%">(spellings with or without diacritics both match)</span><ol style="margin:8px 0 0 18px;padding:0">' +
+        hits.slice(0, 50).map(function (h) {
+          return '<li style="margin:6px 0"><a href="' + esc(h.p.url) + '">' + esc(h.p.title) + '</a> <span style="color:#888;font-size:85%">' + h.p.date + '</span></li>';
+        }).join('') + '</ol>';
+    }).catch(function () { box.style.display = 'none'; });
+  }
+
+  function init() {
+    // 1) a /search?q=... page (the blog's search box goes there): add our results on top
+    var q = new URLSearchParams(location.search).get('q');
+    if (q && /\/search/.test(location.pathname)) search(q);
+    // 2) any search form on the page: search in place too
+    var forms = document.querySelectorAll('form[action*="/search"]');
+    for (var i = 0; i < forms.length; i++) {
+      forms[i].addEventListener('submit', function (e) {
+        var inp = this.querySelector('input[name="q"]');
+        if (!inp) return;
+        e.preventDefault();
+        history.replaceState(null, '', '/search?q=' + encodeURIComponent(inp.value));
+        search(inp.value);
+        window.scrollTo({ top: document.getElementById('nv-blogsearch').getBoundingClientRect().top + scrollY - 20, behavior: 'smooth' });
+      });
+    }
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+})();
+</script>
