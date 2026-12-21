@@ -1,16 +1,17 @@
 <!-- BUY BOOKS page of mentalmusings6.blogspot.com. Rewritten 20 Dec 2026: four books with correct formats and links, plus the free websites and the YouTube channel. Source kept in sudarshanr0.github.io/tools/blog-pages/. -->
 <style>
+.post-body { --g-head: #8A4B00; --g-link: #7A4100; --g-btn: #E8A33A; --g-line: #dccfb4; --g-card: rgba(140,90,0,.05); --g-tag: #8A4B00; }
+body.dark-mode .post-body { --g-head: #FFB84D; --g-link: #FFD580; --g-btn: #FFB84D; --g-line: #444; --g-card: rgba(0,0,0,.25); --g-tag: #FFD580; }
+/* "html body .post-body" outranks the theme's ".post-body a" and "body.dark-mode .post-body a" link colours, in light and dark mode */
 .bk-grid { display: grid; gap: 18px; margin: 18px 0; }
-.bk { display: grid; grid-template-columns: 130px 1fr; gap: 20px; align-items: start; padding: 16px 18px; border: 1px solid #444; border-radius: 10px; background: rgba(0,0,0,.25); }
+.bk { display: grid; grid-template-columns: 130px 1fr; gap: 20px; align-items: start; padding: 16px 18px; border: 1px solid var(--g-line); border-radius: 10px; background: var(--g-card); }
 .bk img { width: 100%; height: auto; border-radius: 6px; display: block; box-shadow: 0 2px 10px rgba(0,0,0,.4); }
-.bk h3 { margin: 0 0 2px; color: #FFB84D; }
+html body .post-body .bk h3 { margin: 0 0 2px; color: var(--g-head) !important; }
 .bk .sub { margin: 0 0 8px; font-style: italic; opacity: .85; }
 .bk p { margin: 0 0 10px; }
-.bk .tag { font-size: 12px; font-weight: bold; color: #FFD580; border: 1px solid #FFD580; border-radius: 9px; padding: 1px 8px; margin-left: 6px; }
-.bk .btns a { display: inline-block; margin: 4px 8px 4px 0; padding: 6px 14px; border-radius: 18px; border: 1px solid #FFB84D; color: #FFB84D; text-decoration: none; }
-.bk .btns a.main { background: #FFB84D; color: #111 !important; font-weight: bold; }
-.bk .btns a { color: #FFB84D !important; }
-.bk .btns a.main { color: #111 !important; }
+.bk .tag { font-size: 12px; font-weight: bold; color: var(--g-tag); border: 1px solid var(--g-tag); border-radius: 9px; padding: 1px 8px; margin-left: 6px; }
+html body .post-body .bk .btns a { display: inline-block; margin: 4px 8px 4px 0; padding: 6px 14px; border-radius: 18px; border: 1px solid var(--g-btn); color: var(--g-link) !important; text-decoration: none; }
+html body .post-body .bk .btns a.main { background: var(--g-btn); color: #111 !important; font-weight: bold; }
 .bk .meta { font-size: 13px; opacity: .75; }
 @media (max-width: 600px) { .bk { grid-template-columns: 1fr; } .bk > a { max-width: 140px; } }
 </style>

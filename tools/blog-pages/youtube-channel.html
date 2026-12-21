@@ -1,21 +1,24 @@
 <!-- YouTube Channel page of mentalmusings6.blogspot.com. Rewritten 21 Dec 2026 by make_youtube_page.py: all 35 playlists, grouped, plus six videos. Source kept in sudarshanr0.github.io/tools/blog-pages/. -->
 <style>
-.yt-head { display: grid; grid-template-columns: 120px 1fr; gap: 20px; align-items: center; padding: 16px 18px; border: 1px solid #444; border-radius: 10px; background: rgba(0,0,0,.25); margin: 0 0 20px; }
+.post-body { --g-head: #8A4B00; --g-link: #7A4100; --g-btn: #E8A33A; --g-line: #dccfb4; --g-card: rgba(140,90,0,.05); --g-tag: #8A4B00; }
+body.dark-mode .post-body { --g-head: #FFB84D; --g-link: #FFD580; --g-btn: #FFB84D; --g-line: #444; --g-card: rgba(0,0,0,.25); --g-tag: #FFD580; }
+/* "html body .post-body" outranks the theme's ".post-body a" and "body.dark-mode .post-body a" link colours, in light and dark mode */
+.yt-head { display: grid; grid-template-columns: 120px 1fr; gap: 20px; align-items: center; padding: 16px 18px; border: 1px solid var(--g-line); border-radius: 10px; background: var(--g-card); margin: 0 0 20px; }
 .yt-head img { width: 100%; border-radius: 50%; display: block; }
-.yt-head h2 { margin: 0 0 6px; color: #FFB84D; }
+html body .post-body .yt-head h2 { margin: 0 0 6px; color: var(--g-head) !important; }
 .yt-head p { margin: 0 0 10px; }
-.yt-btns a { display: inline-block; margin: 4px 8px 4px 0; padding: 6px 14px; border-radius: 18px; border: 1px solid #FFB84D; color: #FFB84D !important; text-decoration: none; }
-.yt-btns a.main { background: #FFB84D; color: #111 !important; font-weight: bold; }
+html body .post-body .yt-btns a { display: inline-block; margin: 4px 8px 4px 0; padding: 6px 14px; border-radius: 18px; border: 1px solid var(--g-btn); color: var(--g-link) !important; text-decoration: none; }
+html body .post-body .yt-btns a.main { background: var(--g-btn); color: #111 !important; font-weight: bold; }
 .yt-vids { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 18px; margin: 12px 0 24px; }
 .yt-vid .fr { position: relative; padding-top: 56.25%; border-radius: 8px; overflow: hidden; background: #000; }
 .yt-vid iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
 .yt-vid p { margin: 6px 0 0; font-size: 14px; }
-.yt-grp { padding: 12px 18px 6px; border: 1px solid #444; border-radius: 10px; margin: 0 0 16px; background: rgba(0,0,0,.18); }
-.yt-grp h3 { margin: 0 0 4px; color: #FFB84D; }
+.yt-grp { padding: 12px 18px 6px; border: 1px solid var(--g-line); border-radius: 10px; margin: 0 0 16px; background: var(--g-card); }
+html body .post-body .yt-grp h3 { margin: 0 0 4px; color: var(--g-head) !important; }
 .yt-grp .note { margin: 0 0 6px; font-style: italic; opacity: .85; }
 .yt-grp ul { margin: 6px 0 8px 18px; padding: 0; columns: 2 260px; column-gap: 28px; }
 .yt-grp li { margin: 4px 0; break-inside: avoid; }
-.yt-grp a { color: #FFD580 !important; }
+html body .post-body .yt-grp a { color: var(--g-link) !important; }
 @media (max-width: 600px) { .yt-head { grid-template-columns: 1fr; } .yt-head img { max-width: 110px; } }
 </style>
 <div class="yt-head">
